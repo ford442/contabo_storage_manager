@@ -9,8 +9,7 @@ PYTHON_BRIDGE_PATH = ROOT / "packages" / "python-bridge"
 if str(PYTHON_BRIDGE_PATH) not in sys.path:
     sys.path.insert(0, str(PYTHON_BRIDGE_PATH))
 
-from app import api as api_module  # noqa: E402
-from app.api import api_router  # noqa: E402
+from app.api import api_router, songs as songs_module  # noqa: E402
 
 
 def create_client() -> TestClient:
@@ -59,7 +58,7 @@ def _sample_songs():
 
 
 def test_rating_gte_zero_is_accepted(monkeypatch):
-    monkeypatch.setattr(api_module, "_load_songs", lambda: _sample_songs())
+    monkeypatch.setattr(songs_module, "_load_songs", lambda: _sample_songs())
     response = create_client().get("/api/songs?rating_gte=0")
 
     assert response.status_code == 200
@@ -67,7 +66,7 @@ def test_rating_gte_zero_is_accepted(monkeypatch):
 
 
 def test_rating_lt_zero_is_accepted(monkeypatch):
-    monkeypatch.setattr(api_module, "_load_songs", lambda: _sample_songs())
+    monkeypatch.setattr(songs_module, "_load_songs", lambda: _sample_songs())
     response = create_client().get("/api/songs?rating_lt=0")
 
     assert response.status_code == 200

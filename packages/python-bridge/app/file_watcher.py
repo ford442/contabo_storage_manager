@@ -48,13 +48,13 @@ class FileWatcherHandler(FileSystemEventHandler):
 def _handle_new_audio(path: Path):
     """Auto-index a new audio file into songs.json and notify the FLAC Player backend."""
 
-    # Give api.py upload endpoint time to write the JSON metadata first.
+    # Give the song upload endpoint time to write the JSON metadata first.
     # FTP drops don't touch songs.json, so the extra wait is harmless.
     time.sleep(5)
 
     try:
         # Delayed import to avoid circular imports at module load time
-        from .api import _load_songs, _save_songs
+        from .api.song_store import _load_songs, _save_songs
     except ImportError as e:
         logger.error(f"Cannot import song helpers: {e}")
         return

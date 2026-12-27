@@ -323,7 +323,7 @@ async def flac_webhook(
             remote_files.append(result["remote_path"])
 
         # --- Auto-index into local songs.json for immediate library availability ---
-        from .api import _load_songs, _save_songs
+        from .api.song_store import _load_songs, _save_songs
 
         songs = _load_songs()
         raw_title = Path(file.filename or "").stem.replace("_", " ").replace("-", " ")

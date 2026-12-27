@@ -63,7 +63,7 @@ def download_blob(bucket: str, object_name: str, destination: Path):
 
 
 def normalize_songs(raw_songs: list) -> list:
-    """Normalize _music.json entries to the format expected by api.py and flac_player."""
+    """Normalize _music.json entries to the format expected by the song API and flac_player."""
     from datetime import datetime, timezone
     normalized = []
     for item in raw_songs:
