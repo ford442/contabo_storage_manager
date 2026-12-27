@@ -15,6 +15,8 @@ if str(PYTHON_BRIDGE_PATH) not in sys.path:
     sys.path.insert(0, str(PYTHON_BRIDGE_PATH))
 
 import app.api_full as api_full  # noqa: E402
+from app.gcs_api import core  # noqa: E402
+from app.gcs_api.config import STORAGE_MAP  # noqa: E402
 
 
 class InMemoryBlob:
@@ -61,14 +63,14 @@ class InMemoryBucket:
 @pytest.fixture(autouse=True)
 def mock_storage(monkeypatch):
     bucket = InMemoryBucket()
-    monkeypatch.setattr(api_full, "bucket", bucket)
-    monkeypatch.setattr(api_full, "gcs_client", object())
+    monkeypatch.setattr(core, "bucket", bucket)
+    monkeypatch.setattr(core, "gcs_client", object())
     new_cache = Cache(Cache.MEMORY)
-    monkeypatch.setattr(api_full, "cache", new_cache)
+    monkeypatch.setattr(core, "cache", new_cache)
     monkeypatch.setattr(
-        api_full,
+        core,
         "asset_service",
-        api_full.AssetService(index_lock=asyncio.Lock(), cache_obj=new_cache),
+        core.AssetService(index_lock=asyncio.Lock(), cache_obj=new_cache),
     )
 
     @asynccontextmanager
@@ -197,10 +199,10 @@ async def test_shader_upload_rate_list(client):
 @pytest.mark.asyncio
 async def test_asset_service_read_write_and_meta(mock_storage):
     cache_obj = Cache(Cache.MEMORY)
-    service = api_full.AssetService(index_lock=asyncio.Lock(), cache_obj=cache_obj)
+    service = core.AssetService(index_lock=asyncio.Lock(), cache_obj=cache_obj)
 
-    assert service.get_index_config("song") == api_full.STORAGE_MAP["song"]
-    assert service.get_index_config("unknown") == api_full.STORAGE_MAP["default"]
+    assert service.get_index_config("song") == STORAGE_MAP["song"]
+    assert service.get_index_config("unknown") == STORAGE_MAP["default"]
 
     sample_index = [{"id": "sample-1", "name": "Sample Song"}]
     await service.write_index("song", sample_index)
