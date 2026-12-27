@@ -15,7 +15,7 @@ if str(PYTHON_BRIDGE_PATH) not in sys.path:
     sys.path.insert(0, str(PYTHON_BRIDGE_PATH))
 
 from app import deploy_router
-from app.api import ShareCreateRequest, create_share, get_share
+from app.api.share import ShareCreateRequest, create_share, get_share
 from app.config import settings
 
 
@@ -264,15 +264,15 @@ def test_list_project_remote_sizes(monkeypatch):
 def test_share_urls_use_flac_player_base_url(monkeypatch):
     monkeypatch.setattr(settings, "flac_player_base_url", "https://go.1ink.us/")
     monkeypatch.setattr(settings, "static_base_url", "https://storage.1ink.us")
-    monkeypatch.setattr("app.api._load_songs", lambda: [{"id": "track1", "filename": "song.mp3"}])
-    monkeypatch.setattr("app.api._load_shares", lambda: {})
-    monkeypatch.setattr("app.api._save_shares", lambda _shares: None)
+    monkeypatch.setattr("app.api.share._load_songs", lambda: [{"id": "track1", "filename": "song.mp3"}])
+    monkeypatch.setattr("app.api.share._load_shares", lambda: {})
+    monkeypatch.setattr("app.api.share._save_shares", lambda _shares: None)
 
     created = asyncio.run(create_share(ShareCreateRequest(title="Test", track_ids=["track1"], expires_in_days=1)))
     assert created.full_url.startswith("https://go.1ink.us/flac-player?share=")
 
     monkeypatch.setattr(
-        "app.api._load_shares",
+        "app.api.share._load_shares",
         lambda: {
             "abc123": {
                 "title": "Test",

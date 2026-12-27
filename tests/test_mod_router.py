@@ -25,16 +25,14 @@ def mods_env(tmp_path, monkeypatch):
 
     from app import config as config_module
     from app import mod_router as mod_module
-    from app import api as api_module
+    from app.api import api_router, song_store
 
     monkeypatch.setattr(config_module.settings, "files_dir", str(files_dir))
     monkeypatch.setattr(config_module.settings, "static_base_url", "https://storage.example.com/files")
-    monkeypatch.setattr(api_module.settings, "files_dir", str(files_dir))
-    monkeypatch.setattr(api_module.settings, "static_base_url", "https://storage.example.com/files")
     monkeypatch.setattr(mod_module, "_index_cache", None)
     monkeypatch.setattr(mod_module, "_index_mtime", None)
-    monkeypatch.setattr(api_module, "_songs_cache", None)
-    monkeypatch.setattr(api_module, "_songs_cache_mtime", None)
+    monkeypatch.setattr(song_store, "_songs_cache", None)
+    monkeypatch.setattr(song_store, "_songs_cache_mtime", None)
 
     # Avoid openmpt123 dependency in unit tests
     monkeypatch.setattr(
@@ -86,7 +84,7 @@ def mods_env(tmp_path, monkeypatch):
 
     app = FastAPI()
     app.include_router(mod_module.mod_router)
-    app.include_router(api_module.api_router)
+    app.include_router(api_router)
     return TestClient(app), files_dir, mods_dir
 
 
