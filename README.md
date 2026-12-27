@@ -927,7 +927,7 @@ Set `STATIC_BASE_URL` in `.env` to the public HTTPS URL your apps should use.
 
 ## Extending the Bridge
 
-This bridge now centralizes metadata index operations through a shared service layer in `packages/python-bridge/app/api_full.py`. Asset indexes also include an `updated_at` timestamp on shaders, songs, samples, music, images, and videos to make metadata change tracking and sorting more reliable.
+This bridge now centralizes metadata index operations through a shared service layer (`AssetService`) in `packages/python-bridge/app/gcs_api/core.py`, used by the GCS-backed app in `app/api_full.py`. Asset indexes also include an `updated_at` timestamp on shaders, songs, samples, music, images, and videos to make metadata change tracking and sorting more reliable.
 
 ### Add a new webhook source (Python)
 

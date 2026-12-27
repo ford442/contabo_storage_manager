@@ -117,7 +117,8 @@ contabo_storage_manager/
 │   │   │   ├── main.py         # FastAPI app entry + CORS + admin routes
 │   │   │   ├── webhooks.py     # Webhook route handlers + static /files
 │   │   │   ├── api.py          # Shaders, maps, images, flac_player song API
-│   │   │   ├── api_full.py     # Extended API router variant (unused in main.py)
+│   │   │   ├── api_full.py     # Standalone GCS-backed app assembly (unused by main.py)
+│   │   │   ├── gcs_api/        # Routers, models and services for api_full.py
 │   │   │   ├── api_shim.py     # Compatibility shim router (unused)
 │   │   │   ├── api_simple.py   # Minimal API router variant (unused)
 │   │   │   ├── audio_router.py # Pachinball music & samples API
