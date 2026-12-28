@@ -519,7 +519,7 @@ class StorageFTPClient:
 
 
 # ------------------------------------------------------------------
-# Module-level helpers used by webhooks.py
+# Module-level helpers used by the webhooks package
 # ------------------------------------------------------------------
 
 def upload_bytes(data: bytes, rel_path: str):

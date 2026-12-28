@@ -115,7 +115,7 @@ contabo_storage_manager/
 │   │   ├── app/
 │   │   │   ├── __init__.py
 │   │   │   ├── main.py         # FastAPI app entry + CORS + admin routes
-│   │   │   ├── webhooks.py     # Webhook route handlers + static /files
+│   │   │   ├── webhooks/       # Webhook route handlers (one module per client) + static /files
 │   │   │   ├── api/            # Shaders, maps, images, flac_player song API (one module per resource)
 │   │   │   ├── api_full.py     # Standalone GCS-backed app assembly (unused by main.py)
 │   │   │   ├── gcs_api/        # Routers, models and services for api_full.py
@@ -281,7 +281,7 @@ contabo_storage_manager/
 | `POST` | `/api/notes/sync/batch` | Batch sync multiple notes |
 | `DELETE`| `/api/notes/delete/{name}` | Delete a note |
 
-**clip_stacker** (`app/webhooks.py` for projects/media, `app/clip_stacker_jobs.py` for jobs):
+**clip_stacker** (`app/webhooks/clip_stacker.py` for projects/media, `app/clip_stacker_jobs.py` for jobs):
 | Method | Path | Description |
 |--------|------|-------------|
 | `POST`/`GET`/`DELETE` | `/webhook/clip-stacker` | Save / load-or-list / delete projects |
@@ -572,7 +572,7 @@ Found during a doc-freshness pass (2026-09-07) — this file was 106 days stale 
 - **The "Officially Supported Apps" list above (5 apps) is out of date relative to the router list two sections down** — `main.py` registers 14 routers, covering pachinball, leaderboard, adventure, vps_browser, models, mods, presets, textures, and deploy, none of which appear in the "Officially Supported Apps" summary.
 - **The Testing Instructions table documents 5 test files; `tests/` actually has 12** (`test_clip_stacker_router.py`, `test_deploy_and_share_targets.py`, `test_ftp_client_retry.py`, `test_mod_router.py`, `test_notes_router.py`, `test_presets_random.py`, `test_shader_list_webhook.py`, `test_storage_manager.py` are undocumented).
 - Recent history is 11 consecutive commits titled just `fix` with no body (`git log --oneline -12`) — not a code problem, but it means `git log` won't help future agents figure out what changed recently; check `git show` on those commits individually if you need the detail.
-- **`webhooks.py` has two known-incomplete handlers**: the `/webhook/flac` handler only auto-indexes song uploads and explicitly does not handle `save_playlist`/`save_metadata` (`packages/python-bridge/app/webhooks.py:358`, `# TODO: Add handling for "save_playlist" and "save_metadata" (JSON only)`), and `/webhook/sequencer` doesn't support JSON project saves (`webhooks.py:398`, `# TODO: Add JSON project saving for "save_project"`). Both `TODO`s predate this doc pass but are still unaddressed in the current tree.
+- **`webhooks/audio.py` has two known-incomplete handlers**: the `/webhook/flac` handler only auto-indexes song uploads and explicitly does not handle `save_playlist`/`save_metadata` (`packages/python-bridge/app/webhooks/audio.py`, `# TODO: Add handling for "save_playlist" and "save_metadata" (JSON only)`), and `/webhook/sequencer` doesn't support JSON project saves (`# TODO: Add JSON project saving for "save_project"`). Both `TODO`s predate this doc pass but are still unaddressed in the current tree.
 - **Two stale `api.py` backups sit in `packages/python-bridge/app/`**: `api.py.backup` (Apr 26) and `api.py.bak.20260331_084527` (Mar 26/31) — neither is imported or referenced anywhere; they're dead weight that makes it easy to accidentally grep/edit the wrong file when hunting for API logic. Safe to delete once confirmed unneeded, or move out of the app package.
 
 
@@ -723,7 +723,7 @@ Files are organized under `FILES_DIR` (default `/home/ftpbridge/files`):
 - Presets must be synced locally (via `scripts/sync_presets.py`) before the VPS can serve them. `/api/presets/random` returns a local URL when the file exists on disk, falling back to the external `glsl.1ink.us` URL only when the local copy is missing
 - `textures_router.py` whitelists 3 texture directories and enforces image extensions (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.tga`)
 - `notes_router.py` provides shared `/api/notes/*` REST API for both rain_edit and cloud_notes with slugified filenames, path traversal protection, and support for syncing via payloads
-- `webhooks.py` includes `POST /webhook/notes` endpoint for cloud_notes webhook-based sync; does NOT require HMAC signatures (safe for browser-to-server), archives payloads in `notes/webhook/`, and supports encrypted content markers (`ENC:v1:`)
+- `webhooks/events.py` includes `POST /webhook/notes` endpoint for cloud_notes webhook-based sync; does NOT require HMAC signatures (safe for browser-to-server), archives payloads in `notes/webhook/`, and supports encrypted content markers (`ENC:v1:`)
 - `cors.py` builds `CORSMiddleware` options dynamically: credentials are disabled when `*` is present in origins
 - `main.py` registers 13 routers in a specific order and installs both `CORSMiddleware` and a fallback `add_cors_headers` middleware
 
