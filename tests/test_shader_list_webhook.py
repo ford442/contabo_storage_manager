@@ -12,7 +12,7 @@ if str(PYTHON_BRIDGE_PATH) not in sys.path:
     sys.path.insert(0, str(PYTHON_BRIDGE_PATH))
 os.environ.setdefault("FILES_DIR", str(ROOT / ".test-files"))
 
-import app.webhooks as webhooks_module  # noqa: E402
+from app.webhooks import image_effects as webhooks_module  # noqa: E402
 from app.webhooks import webhook_router  # noqa: E402
 
 

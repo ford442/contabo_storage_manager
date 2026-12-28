@@ -140,7 +140,7 @@ contabo_storage_manager/
 │   │   └── app/
 │   │       ├── __init__.py
 │   │       ├── main.py          # FastAPI app + lifespan
-│   │       ├── webhooks.py      # Webhook router
+│   │       ├── webhooks/        # Webhook + /files routers
 │   │       ├── sync.py          # Background poll loop
 │   │       ├── models.py        # Pydantic models
 │   │       ├── config.py        # Settings (pydantic-settings)
@@ -931,7 +931,7 @@ This bridge now centralizes metadata index operations through a shared service l
 
 ### Add a new webhook source (Python)
 
-1. Add a new route in `packages/python-bridge/app/webhooks.py`:
+1. Add a new route to a submodule of `packages/python-bridge/app/webhooks/` (e.g. `events.py`, using its `router`):
 
 ```python
 @router.post("/myapp", response_model=WebhookResponse)

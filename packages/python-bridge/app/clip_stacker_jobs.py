@@ -12,7 +12,7 @@ Job types:
 A job lives in files/clip-stacker/jobs/{jobId}/ (job.json + ffmpeg.log; the
 download/scratch folder `work/` is removed when the job ends). The finished
 file is moved into files/clip-stacker/media/ so the existing media
-list/delete routes (webhooks.py) manage it and clip-stacker pulls it back
+list/delete routes (webhooks/clip_stacker.py) manage it and clip-stacker pulls it back
 through the returned public URL.
 
 Length-preserving: extract/rife results are measured with ffprobe and a job
